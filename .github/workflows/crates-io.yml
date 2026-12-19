@@ -27,8 +27,10 @@ jobs:
       INPUT_DRY_RUN: ${{ inputs.dry-run || 'false' }}
     steps:
       - uses: actions/checkout@v7
-        with: { ref: "refs/tags/${{ env.RELEASE_TAG }}", persist-credentials: false }
-      - uses: dtolnay/rust-toolchain@stable
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          persist-credentials: false
+      - run: rustup install
       - name: verify tag matches Cargo.toml version
         id: meta
         run: |
@@ -58,6 +60,8 @@ jobs:
       - name: Publish to crates.io
         if: env.INPUT_DRY_RUN != 'true'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          userAgent: ${{ github.repository }} (GitHub Actions)
         with:
           script: |
             const { execFileSync } = await import('node:child_process');
@@ -65,7 +69,7 @@ jobs:
             const jwt = await core.getIDToken('crates.io');
             const response = await fetch(endpoint, {
             	method: 'POST',
-            	headers: { 'Content-Type': 'application/json', 'User-Agent': 'kjanat/actions-rs (GitHub Actions)' },
+            	headers: { 'Content-Type': 'application/json', 'User-Agent': process.env.userAgent },
             	body: JSON.stringify({ jwt }),
             	redirect: 'error',
             	signal: AbortSignal.timeout(30_000),
@@ -84,12 +88,10 @@ jobs:
             	try {
             		const revoked = await fetch(endpoint, {
             			method: 'DELETE',
-            			headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'kjanat/actions-rs (GitHub Actions)' },
+            			headers: { Authorization: `Bearer ${token}`, 'User-Agent': process.env.userAgent },
             			redirect: 'error',
             			signal: AbortSignal.timeout(10_000),
             		});
             		if (!revoked.ok) core.warning(`Could not revoke crates.io token (HTTP ${revoked.status})`);
-            	} catch {
-            		core.warning('Could not revoke crates.io token');
-            	}
+            	} catch { core.warning('Could not revoke crates.io token') }
             }
