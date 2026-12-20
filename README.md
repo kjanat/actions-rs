@@ -1,5 +1,7 @@
 # actions-rs
 
+[![Crates.io](https://img.shields.io/crates/v/actions-rs?logo=rust&labelColor=B7410E&color=black)][crates]
+
 <!-- rumdl-disable MD013 -->
 
 A **zero-dependency**, `#![forbid(unsafe_code)]` Rust toolkit for talking to
@@ -269,3 +271,4 @@ See [`examples/demo.rs`] for a runnable tour.
 [`gha`]: https://crates.io/crates/gha
 [`ghactions`]: https://crates.io/crates/ghactions
 [`github-actions`]: https://crates.io/crates/github-actions
+[crates]: https://crates.io/crates/actions-rs
