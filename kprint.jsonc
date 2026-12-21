@@ -43,7 +43,7 @@
 		"**/schemas/*.json",
 	],
 	"plugins": [
-		"npm:@dprint/typescript@0.96.1",
+		"npm:@dprint/typescript@0.104.2",
 		"npm:@dprint/json@0.25.0",
 		"npm:@dprint/markdown@0.24.0",
 		"npm:dprint-plugin-malva@0.16.0",
